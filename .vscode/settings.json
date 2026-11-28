@@ -1,0 +1,21 @@
+
+{
+  "editor.formatOnSave": true,
+  "editor.rulers": [100],
+  "editor.inlineSuggest.enabled": false,
+
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  "java.configuration.updateBuildConfiguration": "automatic",
+
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
+  },
+
+  "cSpell.language": "en,fr",
+
+  "todo-tree.ripgrep.ripgrep": "C:\\Users\\rapha\\AppData\\Local\\Microsoft\\WinGet\\Links\\rg.exe"
+}

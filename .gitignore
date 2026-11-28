@@ -1,0 +1,20 @@
+﻿```gitignore
+# Maven
+target/
+
+# VS Code : on partage seulement la configuration utile
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Autres éditeurs / système
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+
+# Fichiers générés
+*.class
+*.log

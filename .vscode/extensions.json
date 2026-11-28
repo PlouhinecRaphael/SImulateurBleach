@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "vscjava.vscode-java-pack",
+    "shengchen.vscode-checkstyle",
+    "SonarSource.sonarlint-vscode",
+    "usernamehw.errorlens",
+    "Gruntfuggly.todo-tree",
+    "streetsidesoftware.code-spell-checker",
+    "streetsidesoftware.code-spell-checker-french",
+    "EditorConfig.EditorConfig",
+    "yzhang.markdown-all-in-one",
+    "bierner.markdown-mermaid",
+    "eamodio.gitlens"
+  ]
+}
