@@ -135,4 +135,10 @@ class CombattantTest {
         assertEquals(combattant("Ichigo", 1, 0).hashCode(), combattant("Ichigo", 1, 0).hashCode());
         assertNotEquals(combattant("Ichigo", 1, 0), combattant("Rukia", 1, 0));
     }
+
+    @Test
+    void deuxCombattantsDeMemeNomMaisDeClassesDifferentesSontDifferents() {
+        Zanpakuto zanpakuto = new Zanpakuto("Zangetsu", 10);
+        assertNotEquals(new Shinigami("Ichigo", STATS, zanpakuto), new Capitaine("Ichigo", STATS, zanpakuto));
+    }
 }
