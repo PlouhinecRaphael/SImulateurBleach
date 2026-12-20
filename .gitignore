@@ -1,4 +1,4 @@
-﻿```gitignore
+# Fichiers ignorés par Git
 # Maven
 target/
 
