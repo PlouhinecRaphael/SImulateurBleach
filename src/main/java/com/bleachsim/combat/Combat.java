@@ -1,0 +1,117 @@
+package com.bleachsim.combat;
+
+import com.bleachsim.exception.CombatException;
+import com.bleachsim.modele.Combattant;
+import com.bleachsim.modele.Liberable;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/** Règle R12 : orchestre un combat au tour par tour entre deux équipes. */
+public class Combat {
+
+    private static final int NB_TOURS_PAR_DEFAUT = 50;
+    private static final int REGENERATION_REIATSU = 5;
+
+    private final Equipe equipeA;
+    private final Equipe equipeB;
+    private final Journal journal;
+
+    public Combat(Equipe equipeA, Equipe equipeB, Journal journal) {
+        this.equipeA = Objects.requireNonNull(equipeA, "L'équipe A est obligatoire");
+        this.equipeB = Objects.requireNonNull(equipeB, "L'équipe B est obligatoire");
+        this.journal = Objects.requireNonNull(journal, "Le journal est obligatoire");
+        if (equipeA.getMembres().isEmpty() || equipeB.getMembres().isEmpty()) {
+            throw new IllegalArgumentException("Chaque équipe doit avoir au moins un combattant");
+        }
+    }
+
+    /** Lance le combat avec la limite de tours par défaut. */
+    public Optional<Equipe> lancer() {
+        return lancer(NB_TOURS_PAR_DEFAUT);
+    }
+
+    /**
+     * Lance le combat.
+     *
+     * @param nbToursMax nombre maximal de tours (strictement positif)
+     * @return l'équipe victorieuse, ou vide si la limite de tours est atteinte
+     */
+    public Optional<Equipe> lancer(int nbToursMax) {
+        if (nbToursMax <= 0) {
+            throw new IllegalArgumentException("Le nombre de tours maximum doit être strictement positif : " + nbToursMax);
+        }
+        journal.ecrire("=== " + equipeA.getNom() + " VS " + equipeB.getNom() + " ===");
+        libererLesFormes();
+        for (int tour = 1; tour <= nbToursMax && !combatTermine(); tour++) {
+            journal.ecrire("--- Tour " + tour + " ---");
+            jouerTour();
+        }
+        Optional<Equipe> vainqueur = determinerVainqueur();
+        journal.ecrire(vainqueur.map(equipe -> "Victoire de " + equipe.getNom() + " !")
+                .orElse("Match nul : limite de tours atteinte"));
+        return vainqueur;
+    }
+
+    /** Tous ceux qui en sont capables libèrent leurs formes avant le premier tour. */
+    private void libererLesFormes() {
+        for (Combattant combattant : tousLesCombattants()) {
+            if (combattant instanceof Liberable liberable) {
+                while (liberable.essayerLiberer()) {
+                    journal.ecrire(combattant.getNom() + " libère sa puissance !");
+                }
+            }
+        }
+    }
+
+    private void jouerTour() {
+        for (Combattant combattant : ordreDeJeu()) {
+            if (combattant.estKO() || combatTermine()) {
+                continue;
+            }
+            combattant.recupererReiatsu(REGENERATION_REIATSU);
+            equipeAdverse(combattant).premierSurvivant()
+                    .ifPresent(cible -> attaquer(combattant, cible));
+        }
+    }
+
+    private void attaquer(Combattant attaquant, Combattant cible) {
+        try {
+            journal.ecrire(attaquant.attaquer(cible).decrire());
+        } catch (CombatException e) {
+            journal.ecrire("Action impossible : " + e.getMessage());
+        }
+    }
+
+    /** Les plus rapides jouent en premier ; à vitesse égale, ordre alphabétique. */
+    private List<Combattant> ordreDeJeu() {
+        return tousLesCombattants().stream()
+                .sorted(Comparator.comparingInt(Combattant::getVitesse).reversed()
+                        .thenComparing(Combattant::getNom))
+                .toList();
+    }
+
+    private List<Combattant> tousLesCombattants() {
+        return Stream.concat(equipeA.getMembres().stream(), equipeB.getMembres().stream()).toList();
+    }
+
+    private Equipe equipeAdverse(Combattant combattant) {
+        return equipeA.contient(combattant) ? equipeB : equipeA;
+    }
+
+    private boolean combatTermine() {
+        return equipeA.estVaincue() || equipeB.estVaincue();
+    }
+
+    private Optional<Equipe> determinerVainqueur() {
+        if (equipeB.estVaincue() && !equipeA.estVaincue()) {
+            return Optional.of(equipeA);
+        }
+        if (equipeA.estVaincue() && !equipeB.estVaincue()) {
+            return Optional.of(equipeB);
+        }
+        return Optional.empty();
+    }
+}

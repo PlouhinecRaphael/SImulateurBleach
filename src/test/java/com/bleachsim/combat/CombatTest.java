@@ -1,0 +1,99 @@
+package com.bleachsim.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.bleachsim.modele.EtatZanpakuto;
+import com.bleachsim.modele.Hollow;
+import com.bleachsim.modele.Shinigami;
+import com.bleachsim.modele.Statistiques;
+import com.bleachsim.modele.Zanpakuto;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CombatTest {
+
+    private final List<String> messages = new ArrayList<>();
+    private final Journal journal = messages::add;     // le journal de test écrit dans une liste
+
+    /** Hollow sans reiatsu (donc sans Cero) : ses dégâts sont exactement sa force. */
+    private static Hollow hollow(String nom, int pv, int force, int vitesse) {
+        return new Hollow(nom, new Statistiques(pv, 0, force, 0, vitesse));
+    }
+
+    @Test
+    void lEquipeQuiResisteRemporteLeCombat() {
+        Equipe forts = new Equipe("Forts", hollow("Fort", 100, 50, 10));
+        Equipe faibles = new Equipe("Faibles", hollow("Faible", 20, 1, 5));
+
+        var vainqueur = new Combat(forts, faibles, journal).lancer();
+
+        assertSame(forts, vainqueur.orElseThrow());
+        assertTrue(faibles.estVaincue());
+        assertTrue(messages.contains("Victoire de Forts !"));
+    }
+
+    @Test
+    void leCombattantLePlusRapideFrappeEnPremier() {
+        // Chacun peut tuer l'autre d'un seul coup : seul le plus rapide survit.
+        Equipe lente = new Equipe("Lente", hollow("Lent", 10, 100, 1));
+        Equipe rapide = new Equipe("Rapide", hollow("Rapide", 10, 100, 99));
+
+        var vainqueur = new Combat(lente, rapide, journal).lancer();
+
+        assertSame(rapide, vainqueur.orElseThrow());
+    }
+
+    @Test
+    void aVitesseEgaleLOrdreAlphabetiqueDecide() {
+        Equipe b = new Equipe("B", hollow("Zoe", 10, 100, 5));
+        Equipe a = new Equipe("A", hollow("Abel", 10, 100, 5));
+
+        var vainqueur = new Combat(b, a, journal).lancer();
+
+        assertSame(a, vainqueur.orElseThrow());                     // Abel joue avant Zoe
+    }
+
+    @Test
+    void ilYAMatchNulQuandLaLimiteDeToursEstAtteinte() {
+        Equipe a = new Equipe("A", hollow("A1", 1_000, 1, 10));
+        Equipe b = new Equipe("B", hollow("B1", 1_000, 1, 10));
+
+        assertTrue(new Combat(a, b, journal).lancer(3).isEmpty());   // surcharge : limite de 3 tours
+        assertEquals("Match nul : limite de tours atteinte", messages.getLast());
+        assertTrue(messages.contains("--- Tour 3 ---"));
+    }
+
+    @Test
+    void laLimiteDeToursDoitEtrePositive() {
+        Equipe a = new Equipe("A", hollow("A1", 10, 1, 10));
+        Equipe b = new Equipe("B", hollow("B1", 10, 1, 10));
+        Combat combat = new Combat(a, b, journal);
+
+        assertThrows(IllegalArgumentException.class, () -> combat.lancer(0));
+    }
+
+    @Test
+    void lesFormesSontLibereesAvantLePremierTour() {
+        Shinigami ichigo = new Shinigami("Ichigo", new Statistiques(100, 100, 10, 0, 10),
+                new Zanpakuto("Zangetsu", 10));
+        Equipe a = new Equipe("A", ichigo);
+        Equipe b = new Equipe("B", hollow("Hollow", 10, 1, 1));
+
+        new Combat(a, b, journal).lancer();
+
+        assertEquals(EtatZanpakuto.SHIKAI, ichigo.getEtat());
+        assertEquals("Ichigo libère sa puissance !", messages.get(1));   // juste après le titre
+    }
+
+    @Test
+    void uneEquipeVideEstRefusee() {
+        Equipe vide = new Equipe("Vide");
+        Equipe equipe = new Equipe("A", hollow("A1", 10, 1, 1));
+
+        assertThrows(IllegalArgumentException.class, () -> new Combat(vide, equipe, journal));
+    }
+}
