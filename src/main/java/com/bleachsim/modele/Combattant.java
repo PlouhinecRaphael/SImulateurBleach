@@ -84,7 +84,7 @@ public abstract class Combattant {
             throw new IllegalStateException(nom + " est K.O. et ne peut plus attaquer");
         }
         Objects.requireNonNull(cible, "La cible est obligatoire");
-        if (equals(cible)) {
+        if (this == cible) {   // même objet : un homonyme de l'équipe adverse reste une cible valide
             throw new CibleInvalideException(nom + " ne peut pas s'attaquer lui-même");
         }
         if (cible.estKO()) {

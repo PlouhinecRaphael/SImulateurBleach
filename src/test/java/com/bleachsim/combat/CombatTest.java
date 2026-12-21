@@ -99,6 +99,31 @@ class CombatTest {
     }
 
     @Test
+    void deuxCombattantsIdentiquesDansDesEquipesAdversesPeuventSAffronter() {
+        Hollow rapide = hollow("Hollow #1", 10, 100, 99);
+        Hollow lent = hollow("Hollow #1", 10, 100, 1);          // même nom, même classe
+        Equipe a = new Equipe("A", lent);
+        Equipe b = new Equipe("B", rapide);
+
+        var vainqueur = new Combat(a, b, journal).lancer();
+
+        assertSame(b, vainqueur.orElseThrow());
+        assertTrue(lent.estKO());
+    }
+
+    @Test
+    void unCombattantNAttaquePasSonCoequipierQuandLAdversaireAUnHomonyme() {
+        Hollow coequipier = hollow("Coéquipier", 100, 0, 1);
+        Equipe a = new Equipe("A", hollow("Hollow #1", 100, 0, 1));
+        Equipe b = new Equipe("B", coequipier, hollow("Hollow #1", 100, 50, 99));
+
+        new Combat(a, b, journal).lancer(1);
+
+        assertEquals("Hollow #1 utilise Coup de griffes sur Hollow #1 : -50 PV (reste 50)", messages.get(2));
+        assertEquals(99, coequipier.getPv());                   // seul l'adversaire l'a touché (1 PV minimum)
+    }
+
+    @Test
     void leCombatDeReferenceProduitLaSortieAttendue() {
         Equipe soulSociety = new Equipe("Soul Society",
                 Personnages.ichigo(), Personnages.rukia(), Personnages.byakuya());

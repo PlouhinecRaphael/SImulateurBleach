@@ -97,8 +97,10 @@ public class Combat {
         return Stream.concat(equipeA.getMembres().stream(), equipeB.getMembres().stream()).toList();
     }
 
+    /** Compare les objets (==) et non les noms : chaque équipe peut avoir son propre « Hollow #1 ». */
     private Equipe equipeAdverse(Combattant combattant) {
-        return equipeA.contient(combattant) ? equipeB : equipeA;
+        boolean estDansEquipeA = equipeA.getMembres().stream().anyMatch(membre -> membre == combattant);
+        return estDansEquipeA ? equipeB : equipeA;
     }
 
     private boolean combatTermine() {
