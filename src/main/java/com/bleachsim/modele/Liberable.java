@@ -20,6 +20,9 @@ public interface Liberable {
      */
     void liberer() throws ReiatsuInsuffisantException;
 
+    /** Nom de la forme actuelle, pour le journal : « Pantera », « Tensa Zangetsu (BANKAI) »... */
+    String getNomForme();
+
     /** Tente une libération SANS lever d'exception. @return true si la libération a eu lieu. */
     default boolean essayerLiberer() {
         if (!peutLiberer()) {

@@ -8,7 +8,7 @@ public enum EtatZanpakuto {
 
     SCELLE(100, 0),
     SHIKAI(150, 20),
-    BANKAI(250, 50);
+    BANKAI(300, 50);
 
     private final int pourcentageDegats;
     private final int coutReiatsu;

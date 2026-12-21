@@ -14,6 +14,7 @@ public class Combat {
 
     private static final int NB_TOURS_PAR_DEFAUT = 50;
     private static final int REGENERATION_REIATSU = 5;
+    private static final int SEUIL_LIBERATION_POURCENTAGE = 75;
 
     private final Equipe equipeA;
     private final Equipe equipeB;
@@ -44,7 +45,6 @@ public class Combat {
             throw new IllegalArgumentException("Le nombre de tours maximum doit être strictement positif : " + nbToursMax);
         }
         journal.ecrire("=== " + equipeA.getNom() + " VS " + equipeB.getNom() + " ===");
-        libererLesFormes();
         for (int tour = 1; tour <= nbToursMax && !combatTermine(); tour++) {
             journal.ecrire("--- Tour " + tour + " ---");
             jouerTour();
@@ -55,14 +55,20 @@ public class Combat {
         return vainqueur;
     }
 
-    /** Tous ceux qui en sont capables libèrent leurs formes avant le premier tour. */
-    private void libererLesFormes() {
-        for (Combattant combattant : tousLesCombattants()) {
-            if (combattant instanceof Liberable liberable) {
-                while (liberable.essayerLiberer()) {
-                    journal.ecrire(combattant.getNom() + " libère sa puissance !");
-                }
-            }
+    /** Comme dans le manga, on cache son jeu : un combattant libère une forme par tour une fois blessé. */
+    private void libererSiBlesse(Combattant combattant) {
+        boolean estBlesse = combattant.getPv() * 100 <= combattant.getPvMax() * SEUIL_LIBERATION_POURCENTAGE;
+        int pvAvant = combattant.getPv();
+        if (estBlesse && combattant instanceof Liberable liberable && liberable.essayerLiberer()) {
+            journal.ecrire(combattant.getNom() + " libère " + liberable.getNomForme() + " !");
+            annoncerSoin(combattant, combattant.getPv() - pvAvant);
+        }
+    }
+
+    private void annoncerSoin(Combattant combattant, int pvRecuperes) {
+        if (pvRecuperes > 0) {
+            journal.ecrire(String.format("%s récupère %d PV (reste %d)",
+                    combattant.getNom(), pvRecuperes, combattant.getPv()));
         }
     }
 
@@ -72,6 +78,8 @@ public class Combat {
                 continue;
             }
             combattant.recupererReiatsu(REGENERATION_REIATSU);
+            annoncerSoin(combattant, combattant.commencerTour());
+            libererSiBlesse(combattant);
             equipeAdverse(combattant).premierSurvivant()
                     .ifPresent(cible -> attaquer(combattant, cible));
         }

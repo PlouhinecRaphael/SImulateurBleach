@@ -3,6 +3,8 @@ package com.bleachsim.modele;
 import com.bleachsim.exception.CibleInvalideException;
 import com.bleachsim.exception.CombatException;
 import com.bleachsim.exception.ReiatsuInsuffisantException;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -34,6 +36,25 @@ public abstract class Combattant {
 
     /** Choisit l'attaque à utiliser contre la cible. Doit renvoyer une attaque dont le coût est payable. */
     protected abstract Attaque choisirAttaque(Combattant cible);
+
+    /** Techniques utilisables en ce moment. Par défaut : aucune. */
+    protected List<Technique> getTechniques() {
+        return List.of();
+    }
+
+    /** Reiatsu à garder de côté, par exemple pour une future libération. Par défaut : rien. */
+    protected int getReiatsuReserve() {
+        return 0;
+    }
+
+    /**
+     * Effets automatiques du début de tour (régénération, usure d'un masque...). Par défaut : aucun.
+     *
+     * @return les PV récupérés
+     */
+    public int commencerTour() {
+        return 0;
+    }
 
     // ----- Ce qui est COMMUN à tous : l'algorithme (Template Method), impossible à redéfinir
 
@@ -69,6 +90,23 @@ public abstract class Combattant {
             throw new IllegalArgumentException("La quantité de reiatsu ne peut pas être négative : " + quantite);
         }
         reiatsu = Math.min(stats.reiatsuMax(), reiatsu + quantite);
+    }
+
+    /** La technique la plus puissante que le combattant peut se permettre, sinon une attaque simple et gratuite. */
+    protected final Attaque meilleureAttaque(String nomAttaqueSimple, int degatsNormaux) {
+        int budget = reiatsu - getReiatsuReserve();
+        return getTechniques().stream()
+                .filter(technique -> technique.cout() <= budget)
+                .max(Comparator.comparingInt(Technique::pourcentageDegats))
+                .map(technique -> technique.versAttaque(degatsNormaux))
+                .orElseGet(() -> new Attaque(nomAttaqueSimple, degatsNormaux, 0));
+    }
+
+    /** Rend des PV sans dépasser le maximum. @return les PV réellement récupérés */
+    protected final int soigner(int quantite) {
+        int pvRecuperes = Math.min(stats.pvMax() - pv, quantite);
+        pv += pvRecuperes;
+        return pvRecuperes;
     }
 
     /** Réservé aux classes filles (protected) : seul un combattant dépense son propre reiatsu. */

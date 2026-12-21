@@ -17,7 +17,7 @@ class EtatZanpakutoTest {
     void leMultiplicateurAugmenteLesDegats() {
         assertEquals(20, EtatZanpakuto.SCELLE.appliquerA(20));
         assertEquals(30, EtatZanpakuto.SHIKAI.appliquerA(20));
-        assertEquals(50, EtatZanpakuto.BANKAI.appliquerA(20));
+        assertEquals(60, EtatZanpakuto.BANKAI.appliquerA(20));
     }
 
     @Test

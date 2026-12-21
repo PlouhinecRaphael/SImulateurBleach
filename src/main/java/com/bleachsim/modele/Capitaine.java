@@ -1,12 +1,19 @@
 package com.bleachsim.modele;
 
-/** Un capitaine (règle R7) : un Shinigami plus expérimenté (+10 % de dégâts) qui peut atteindre le bankai. */
+import java.util.List;
+
+/** Un capitaine (règle R7) : un Shinigami plus expérimenté (+10 % de dégâts) qui maîtrise le bankai. */
 public class Capitaine extends Shinigami {
 
     private static final int BONUS_DEGATS_POURCENTAGE = 110;
 
     public Capitaine(String nom, Statistiques stats, Zanpakuto zanpakuto) {
-        super(nom, stats, zanpakuto);
+        this(nom, stats, zanpakuto, ProfilShinigami.SANS_DIVISION, List.of());
+    }
+
+    public Capitaine(String nom, Statistiques stats, Zanpakuto zanpakuto, int division, List<Technique> kido) {
+        super(nom, stats, zanpakuto, new ProfilShinigami(Grade.CAPITAINE, division,
+                EtatZanpakuto.SCELLE, EtatZanpakuto.BANKAI, kido));
     }
 
     @Override
@@ -14,10 +21,5 @@ public class Capitaine extends Shinigami {
         Attaque attaqueDeBase = super.choisirAttaque(cible);
         return new Attaque(attaqueDeBase.nom(),
                 attaqueDeBase.degats() * BONUS_DEGATS_POURCENTAGE / 100, attaqueDeBase.cout());
-    }
-
-    @Override
-    protected EtatZanpakuto getEtatMaximal() {
-        return EtatZanpakuto.BANKAI;
     }
 }
