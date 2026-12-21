@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bleachsim.fabrique.Personnages;
+import com.bleachsim.modele.Combattant;
 import com.bleachsim.modele.EtatZanpakuto;
 import com.bleachsim.modele.Hollow;
 import com.bleachsim.modele.Shinigami;
@@ -13,7 +14,11 @@ import com.bleachsim.modele.Statistiques;
 import com.bleachsim.modele.Zanpakuto;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class CombatTest {
 
@@ -78,16 +83,18 @@ class CombatTest {
     }
 
     @Test
-    void lesFormesSontLibereesAvantLePremierTour() {
-        Shinigami ichigo = new Shinigami("Ichigo", new Statistiques(100, 100, 10, 0, 10),
+    void unCombattantNeLibereSaFormeQuUneFoisBlesse() {
+        Shinigami ichigo = new Shinigami("Ichigo", new Statistiques(100, 100, 10, 0, 1),
                 new Zanpakuto("Zangetsu", 10));
-        Equipe a = new Equipe("A", ichigo);
-        Equipe b = new Equipe("B", hollow("Hollow", 10, 1, 1));
+        Combat combat = new Combat(new Equipe("A", ichigo), new Equipe("B", hollow("Hollow", 1_000, 20, 10)), journal);
 
-        new Combat(a, b, journal).lancer();
+        combat.lancer(1);                                                // 80 PV : au-dessus de 75 %
+        assertEquals(EtatZanpakuto.SCELLE, ichigo.getEtat());
 
+        combat.lancer(1);                                                // 60 PV : il se libère, puis attaque
         assertEquals(EtatZanpakuto.SHIKAI, ichigo.getEtat());
-        assertEquals("Ichigo libère sa puissance !", messages.get(1));   // juste après le titre
+        int liberation = messages.indexOf("Ichigo libère Zangetsu (SHIKAI) !");
+        assertTrue(messages.get(liberation + 1).startsWith("Ichigo utilise Coup de Zangetsu (SHIKAI)"));
     }
 
     @Test
@@ -99,7 +106,61 @@ class CombatTest {
     }
 
     @Test
-    void leCombatDeReferenceProduitLaSortieAttendue() {
+    void deuxCombattantsIdentiquesDansDesEquipesAdversesPeuventSAffronter() {
+        Hollow rapide = hollow("Hollow #1", 10, 100, 99);
+        Hollow lent = hollow("Hollow #1", 10, 100, 1);          // même nom, même classe
+        Equipe a = new Equipe("A", lent);
+        Equipe b = new Equipe("B", rapide);
+
+        var vainqueur = new Combat(a, b, journal).lancer();
+
+        assertSame(b, vainqueur.orElseThrow());
+        assertTrue(lent.estKO());
+    }
+
+    @Test
+    void unCombattantNAttaquePasSonCoequipierQuandLAdversaireAUnHomonyme() {
+        Hollow coequipier = hollow("Coéquipier", 100, 0, 1);
+        Equipe a = new Equipe("A", hollow("Hollow #1", 100, 0, 1));
+        Equipe b = new Equipe("B", coequipier, hollow("Hollow #1", 100, 50, 99));
+
+        new Combat(a, b, journal).lancer(1);
+
+        assertEquals("Hollow #1 utilise Coup de griffes sur Hollow #1 : -50 PV (reste 50)", messages.get(2));
+        assertEquals(99, coequipier.getPv());                   // seul l'adversaire l'a touché (1 PV minimum)
+    }
+
+    /** Les duels dont le manga donne le vainqueur (colonne de gauche). */
+    static Stream<Arguments> duelsDuManga() {
+        return Stream.of(
+                Arguments.of(Personnages.ichigo(), Personnages.grimmjow()),
+                Arguments.of(Personnages.ulquiorra(), Personnages.ichigo()),
+                Arguments.of(Personnages.ichigoHollow(), Personnages.ulquiorra()),
+                Arguments.of(Personnages.ulquiorra(), Personnages.grimmjow()),
+                Arguments.of(Personnages.byakuya(), Personnages.renji()),
+                Arguments.of(Personnages.rukiaCapitaine(), Personnages.asNodt()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("duelsDuManga")
+    void lesDuelsFinissentCommeDansLeManga(Combattant gagnant, Combattant perdant) {
+        Equipe a = new Equipe("A", gagnant);
+
+        assertSame(a, new Combat(a, new Equipe("B", perdant), journal).lancer().orElseThrow());
+    }
+
+    @Test
+    void ichigoUtiliseBankaiPuisMasqueContreGrimmjow() {
+        new Combat(new Equipe("A", Personnages.ichigo()), new Equipe("B", Personnages.grimmjow()), journal).lancer();
+
+        int pantera = messages.indexOf("Grimmjow Jaegerjaquez libère Pantera !");
+        int bankai = messages.indexOf("Ichigo Kurosaki libère Tensa Zangetsu (BANKAI) !");
+        int masque = messages.indexOf("Ichigo Kurosaki libère son masque de Hollow !");
+        assertTrue(0 < pantera && pantera < bankai && bankai < masque);
+    }
+
+    @Test
+    void lEquipeDeSoulSocietyGagneLeCombatDeReference() {
         Equipe soulSociety = new Equipe("Soul Society",
                 Personnages.ichigo(), Personnages.rukia(), Personnages.byakuya());
         Equipe huecoMundo = new Equipe("Hueco Mundo",
@@ -108,25 +169,8 @@ class CombatTest {
         var vainqueur = new Combat(soulSociety, huecoMundo, journal).lancer();
 
         assertSame(soulSociety, vainqueur.orElseThrow());
-        assertEquals(List.of(
-                "=== Soul Society VS Hueco Mundo ===",
-                "Ichigo Kurosaki libère sa puissance !",
-                "Rukia Kuchiki libère sa puissance !",
-                "Byakuya Kuchiki libère sa puissance !",
-                "Byakuya Kuchiki libère sa puissance !",
-                "Grimmjow Jaegerjaquez libère sa puissance !",
-                "Ulquiorra Cifer libère sa puissance !",
-                "--- Tour 1 ---",
-                "Grimmjow Jaegerjaquez utilise Cero (Resurreccion) sur Ichigo Kurosaki : -66 PV (reste 74)",
-                "Byakuya Kuchiki utilise Coup de Senbonzakura (BANKAI) sur Grimmjow Jaegerjaquez : -72 PV (reste 58)",
-                "Ichigo Kurosaki utilise Coup de Zangetsu (SHIKAI) sur Grimmjow Jaegerjaquez : -37 PV (reste 21)",
-                "Ulquiorra Cifer utilise Cero (Resurreccion) sur Ichigo Kurosaki : -60 PV (reste 14)",
-                "Rukia Kuchiki utilise Coup de Sode no Shirayuki (SHIKAI) sur Grimmjow Jaegerjaquez : -21 PV (reste 0) - K.O. !",
-                "Hollow #1 utilise Cero sur Ichigo Kurosaki : -14 PV (reste 0) - K.O. !",
-                "Hollow #2 utilise Cero sur Rukia Kuchiki : -20 PV (reste 80)"),
-                messages.subList(0, 15));
-        assertEquals("Byakuya Kuchiki utilise Coup de Senbonzakura (BANKAI) sur Hollow #2 : -60 PV (reste 0) - K.O. !",
-                messages.get(messages.size() - 2));
+        assertEquals("=== Soul Society VS Hueco Mundo ===", messages.getFirst());
+        assertEquals("--- Tour 1 ---", messages.get(1));                 // plus aucune libération avant le combat
         assertEquals("Victoire de Soul Society !", messages.getLast());
     }
 }

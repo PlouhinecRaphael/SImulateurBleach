@@ -1,9 +1,10 @@
 package com.bleachsim.modele;
 
-/** Un Hollow (règle R8) : il griffe, et lance un Cero dès qu'il a assez de reiatsu. */
+/** Un Hollow ordinaire (règle R8) : il griffe. Le Cero est réservé aux Menos et aux Arrancars. */
 public class Hollow extends Combattant {
 
-    private static final int COUT_CERO = 30;
+    /** Partagé par ceux qui le maîtrisent : Menos, Arrancars et Vizards. */
+    static final Technique CERO = new Technique("Cero", 200, 30);
 
     public Hollow(String nom, Statistiques stats) {
         super(nom, stats);
@@ -11,9 +12,6 @@ public class Hollow extends Combattant {
 
     @Override
     protected Attaque choisirAttaque(Combattant cible) {
-        if (getReiatsu() >= COUT_CERO) {
-            return new Attaque("Cero", getForce() * 2, COUT_CERO);
-        }
-        return new Attaque("Coup de griffes", getForce(), 0);
+        return meilleureAttaque("Coup de griffes", getForce());
     }
 }

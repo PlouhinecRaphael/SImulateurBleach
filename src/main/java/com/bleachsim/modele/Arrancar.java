@@ -1,55 +1,78 @@
 package com.bleachsim.modele;
 
 import com.bleachsim.exception.ReiatsuInsuffisantException;
+import java.util.List;
+import java.util.Objects;
 
-/** Un Arrancar (règle R9) : un Hollow évolué, protégé par le Hierro, capable de libérer sa resurreccion. */
+/** Un Arrancar (règle R9) : un Hollow évolué, protégé par le Hierro, capable de libérer sa Resurrección. */
 public class Arrancar extends Hollow implements Liberable {
 
-    private static final int COUT_RESURRECCION = 40;
-    private static final int HIERRO_POURCENTAGE_SUBI = 70;
-
-    private boolean resurrectionLiberee;
+    private final ProfilArrancar profil;
+    private final Transformations transformations;
 
     public Arrancar(String nom, Statistiques stats) {
-        super(nom, stats);
+        this(nom, stats, ProfilArrancar.ordinaire());
     }
 
-    /** Le Hierro absorbe 30 % des dégâts bruts avant le calcul habituel (règle R4). */
+    public Arrancar(String nom, Statistiques stats, ProfilArrancar profil) {
+        super(nom, stats);
+        this.profil = Objects.requireNonNull(profil, "Le profil est obligatoire");
+        this.transformations = new Transformations(profil.formes());
+    }
+
+    /** Le Hierro absorbe une partie des dégâts bruts avant le calcul habituel (règle R4). */
     @Override
     public int subirDegats(int degatsBruts) {
-        return super.subirDegats(degatsBruts * HIERRO_POURCENTAGE_SUBI / 100);
+        return super.subirDegats(degatsBruts * (100 - profil.hierro()) / 100);
+    }
+
+    @Override
+    public int commencerTour() {
+        return super.commencerTour() + soigner(profil.regeneration());
+    }
+
+    @Override
+    protected List<Technique> getTechniques() {
+        return transformations.techniquesOu(profil.techniques());
+    }
+
+    @Override
+    protected int getReiatsuReserve() {
+        return transformations.getCoutRestant();
     }
 
     @Override
     protected Attaque choisirAttaque(Combattant cible) {
-        Attaque attaqueDeBase = super.choisirAttaque(cible);
-        if (!resurrectionLiberee) {
-            return attaqueDeBase;
-        }
-        return new Attaque(attaqueDeBase.nom() + " (Resurreccion)",
-                attaqueDeBase.degats() * 3 / 2, attaqueDeBase.cout());
+        String nomSimple = isResurrectionLiberee() ? "Coup de griffes" : "Coup de zanpakuto";
+        return transformations.nommer(meilleureAttaque(nomSimple, transformations.appliquerA(getForce())));
     }
 
     @Override
     public boolean peutLiberer() {
-        return !resurrectionLiberee;
+        return transformations.peutLiberer();
     }
 
     @Override
     public void liberer() throws ReiatsuInsuffisantException {
-        if (!peutLiberer()) {
-            throw new IllegalStateException(getNom() + " a déjà libéré sa resurreccion");
-        }
-        depenserReiatsu(COUT_RESURRECCION);
-        resurrectionLiberee = true;
+        transformations.liberer(this);
+    }
+
+    @Override
+    public String getNomForme() {
+        return transformations.getNom();
     }
 
     public boolean isResurrectionLiberee() {
-        return resurrectionLiberee;
+        return transformations.estTransforme();
+    }
+
+    public ProfilArrancar getProfil() {
+        return profil;
     }
 
     @Override
     public String toString() {
-        return resurrectionLiberee ? super.toString() + " | Resurreccion" : super.toString();
+        String rang = profil.rang() == ProfilArrancar.SANS_RANG ? "" : " | Espada n° " + profil.rang();
+        return super.toString() + rang + " | " + getNomForme();
     }
 }

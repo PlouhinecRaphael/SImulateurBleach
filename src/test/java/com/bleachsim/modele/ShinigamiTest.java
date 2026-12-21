@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bleachsim.exception.CombatException;
 import com.bleachsim.exception.ReiatsuInsuffisantException;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +54,48 @@ class ShinigamiTest {
 
         assertEquals(EtatZanpakuto.BANKAI, byakuya.getEtat());
         assertEquals(30, byakuya.getReiatsu());                               // 100 - 20 - 50
-        assertEquals(55, byakuya.attaquer(sacDeFrappe).degatsInfliges());     // 20 x 250 % x 110 %
+        assertEquals(66, byakuya.attaquer(sacDeFrappe).degatsInfliges());     // 20 x 300 % x 110 %
+    }
+
+    @Test
+    void unShinigamiPeutMaitriserLeBankaiSansEtreCapitaine() throws CombatException {
+        Shinigami ichigo = new Shinigami("Ichigo", STATS, ZANGETSU, EtatZanpakuto.BANKAI);
+
+        ichigo.liberer();
+        ichigo.liberer();
+
+        assertEquals(EtatZanpakuto.BANKAI, ichigo.getEtat());
+        assertFalse(ichigo.peutLiberer());
+        assertEquals(60, ichigo.attaquer(sacDeFrappe).degatsInfliges());      // 20 x 300 %, sans le bonus de capitaine
+    }
+
+    @Test
+    void unZanpakutoPeutEtreEnShikaiDesLeDepart() throws CombatException {
+        Shinigami ichigo = new Shinigami("Ichigo", STATS, ZANGETSU, new ProfilShinigami(Grade.REMPLACANT,
+                ProfilShinigami.SANS_DIVISION, EtatZanpakuto.SHIKAI, EtatZanpakuto.BANKAI, List.of()));
+
+        assertEquals(EtatZanpakuto.SHIKAI, ichigo.getEtat());
+        assertEquals(100, ichigo.getReiatsu());                               // le shikai n'a rien coûté
+        ichigo.liberer();
+        assertEquals(EtatZanpakuto.BANKAI, ichigo.getEtat());
+    }
+
+    @Test
+    void lesTechniquesDependentDeLaFormeEtGardentLeReiatsuDesLiberations() throws CombatException {
+        Zanpakuto zanpakuto = new Zanpakuto("Test", 10, "Test final", Map.of(
+                EtatZanpakuto.SHIKAI, List.of(new Technique("Technique", 200, 45))));
+        Shinigami avecReserve = new Shinigami("A", STATS, zanpakuto, EtatZanpakuto.BANKAI);
+        Shinigami sansReserve = new Shinigami("B", STATS, zanpakuto, EtatZanpakuto.SHIKAI);
+
+        assertEquals("Coup de Test (SCELLE)", sansReserve.attaquer(sacDeFrappe).attaque().nom());
+        avecReserve.liberer();
+        sansReserve.liberer();                                                // il reste 80 à chacun
+
+        assertEquals("Coup de Test (SHIKAI)", avecReserve.attaquer(sacDeFrappe).attaque().nom());  // garde 50
+        ResultatAttaque technique = sansReserve.attaquer(sacDeFrappe);
+        assertEquals("Technique", technique.attaque().nom());
+        assertEquals(60, technique.degatsInfliges());                         // 20 x 150 % x 200 %
+        assertEquals(35, sansReserve.getReiatsu());
     }
 
     @Test
