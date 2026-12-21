@@ -14,15 +14,16 @@ public class Main {
         Equipe huecoMundo = new Equipe("Hueco Mundo",
                 Personnages.grimmjow(), Personnages.ulquiorra(), Personnages.hollow(1), Personnages.hollow(2));
 
-        afficher(soulSociety);
-        afficher(huecoMundo);
-        System.out.println();
+        Journal journal = Journal.console();
+        afficher(soulSociety, journal);
+        afficher(huecoMundo, journal);
+        journal.ecrire("");
 
-        new Combat(soulSociety, huecoMundo, Journal.console()).lancer();
+        new Combat(soulSociety, huecoMundo, journal).lancer();
     }
 
-    private static void afficher(Equipe equipe) {
-        System.out.println("* " + equipe.getNom());
-        equipe.getMembres().forEach(membre -> System.out.println("   - " + membre));
+    private static void afficher(Equipe equipe, Journal journal) {
+        journal.ecrire("* " + equipe.getNom());
+        equipe.getMembres().forEach(membre -> journal.ecrire("   - " + membre));
     }
 }
