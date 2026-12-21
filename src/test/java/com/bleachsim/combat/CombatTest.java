@@ -124,6 +124,17 @@ class CombatTest {
     }
 
     @Test
+    void ichigoAtteintSonBankaiEtBatGrimmjow() {
+        Shinigami ichigo = Personnages.ichigo();
+        Equipe a = new Equipe("A", ichigo);
+
+        var vainqueur = new Combat(a, new Equipe("B", Personnages.grimmjow()), journal).lancer();
+
+        assertEquals(EtatZanpakuto.BANKAI, ichigo.getEtat());
+        assertSame(a, vainqueur.orElseThrow());
+    }
+
+    @Test
     void leCombatDeReferenceProduitLaSortieAttendue() {
         Equipe soulSociety = new Equipe("Soul Society",
                 Personnages.ichigo(), Personnages.rukia(), Personnages.byakuya());
@@ -136,6 +147,7 @@ class CombatTest {
         assertEquals(List.of(
                 "=== Soul Society VS Hueco Mundo ===",
                 "Ichigo Kurosaki libère sa puissance !",
+                "Ichigo Kurosaki libère sa puissance !",
                 "Rukia Kuchiki libère sa puissance !",
                 "Byakuya Kuchiki libère sa puissance !",
                 "Byakuya Kuchiki libère sa puissance !",
@@ -144,12 +156,12 @@ class CombatTest {
                 "--- Tour 1 ---",
                 "Grimmjow Jaegerjaquez utilise Cero (Resurreccion) sur Ichigo Kurosaki : -66 PV (reste 74)",
                 "Byakuya Kuchiki utilise Coup de Senbonzakura (BANKAI) sur Grimmjow Jaegerjaquez : -72 PV (reste 58)",
-                "Ichigo Kurosaki utilise Coup de Zangetsu (SHIKAI) sur Grimmjow Jaegerjaquez : -37 PV (reste 21)",
+                "Ichigo Kurosaki utilise Coup de Zangetsu (BANKAI) sur Grimmjow Jaegerjaquez : -58 PV (reste 0) - K.O. !",
                 "Ulquiorra Cifer utilise Cero (Resurreccion) sur Ichigo Kurosaki : -60 PV (reste 14)",
-                "Rukia Kuchiki utilise Coup de Sode no Shirayuki (SHIKAI) sur Grimmjow Jaegerjaquez : -21 PV (reste 0) - K.O. !",
+                "Rukia Kuchiki utilise Coup de Sode no Shirayuki (SHIKAI) sur Ulquiorra Cifer : -23 PV (reste 102)",
                 "Hollow #1 utilise Cero sur Ichigo Kurosaki : -14 PV (reste 0) - K.O. !",
                 "Hollow #2 utilise Cero sur Rukia Kuchiki : -20 PV (reste 80)"),
-                messages.subList(0, 15));
+                messages.subList(0, 16));
         assertEquals("Byakuya Kuchiki utilise Coup de Senbonzakura (BANKAI) sur Hollow #2 : -60 PV (reste 0) - K.O. !",
                 messages.get(messages.size() - 2));
         assertEquals("Victoire de Soul Society !", messages.getLast());

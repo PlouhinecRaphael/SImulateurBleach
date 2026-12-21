@@ -2,6 +2,7 @@ package com.bleachsim.fabrique;
 
 import com.bleachsim.modele.Arrancar;
 import com.bleachsim.modele.Capitaine;
+import com.bleachsim.modele.EtatZanpakuto;
 import com.bleachsim.modele.Hollow;
 import com.bleachsim.modele.Shinigami;
 import com.bleachsim.modele.Statistiques;
@@ -17,9 +18,10 @@ public final class Personnages {
         // classe utilitaire : on ne l'instancie jamais
     }
 
+    /** Pas capitaine, mais il maîtrise le bankai. */
     public static Shinigami ichigo() {
         return new Shinigami("Ichigo Kurosaki", new Statistiques(140, 120, 22, 6, 15),
-                new Zanpakuto("Zangetsu", 18));
+                new Zanpakuto("Zangetsu", 18), EtatZanpakuto.BANKAI);
     }
 
     public static Shinigami rukia() {

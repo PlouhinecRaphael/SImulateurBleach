@@ -7,11 +7,19 @@ import java.util.Objects;
 public class Shinigami extends Combattant implements Liberable {
 
     private final Zanpakuto zanpakuto;
+    private final EtatZanpakuto etatMaximal;
     private EtatZanpakuto etat = EtatZanpakuto.SCELLE;
 
+    /** Un Shinigami ordinaire : il ne dépasse pas le shikai. */
     public Shinigami(String nom, Statistiques stats, Zanpakuto zanpakuto) {
+        this(nom, stats, zanpakuto, EtatZanpakuto.SHIKAI);
+    }
+
+    /** Constructeur de référence : certains maîtrisent le bankai sans être capitaines (Ichigo, Renji...). */
+    public Shinigami(String nom, Statistiques stats, Zanpakuto zanpakuto, EtatZanpakuto etatMaximal) {
         super(nom, stats);
         this.zanpakuto = Objects.requireNonNull(zanpakuto, "Le zanpakuto est obligatoire");
+        this.etatMaximal = Objects.requireNonNull(etatMaximal, "La forme maximale est obligatoire");
     }
 
     @Override
@@ -22,7 +30,7 @@ public class Shinigami extends Combattant implements Liberable {
 
     /** Forme maximale accessible : les classes filles peuvent la modifier (hook). */
     protected EtatZanpakuto getEtatMaximal() {
-        return EtatZanpakuto.SHIKAI;
+        return etatMaximal;
     }
 
     @Override

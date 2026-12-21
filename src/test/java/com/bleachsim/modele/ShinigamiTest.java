@@ -56,6 +56,18 @@ class ShinigamiTest {
     }
 
     @Test
+    void unShinigamiPeutMaitriserLeBankaiSansEtreCapitaine() throws CombatException {
+        Shinigami ichigo = new Shinigami("Ichigo", STATS, ZANGETSU, EtatZanpakuto.BANKAI);
+
+        ichigo.liberer();
+        ichigo.liberer();
+
+        assertEquals(EtatZanpakuto.BANKAI, ichigo.getEtat());
+        assertFalse(ichigo.peutLiberer());
+        assertEquals(50, ichigo.attaquer(sacDeFrappe).degatsInfliges());      // 20 x 250 %, sans le bonus de capitaine
+    }
+
+    @Test
     void leCapitaineFrappePlusFortQueLeShinigamiDeMemeForme() throws CombatException {
         Capitaine capitaine = new Capitaine("Capitaine", STATS, ZANGETSU);
         assertEquals(22, capitaine.attaquer(sacDeFrappe).degatsInfliges());   // 20 + 10 %
