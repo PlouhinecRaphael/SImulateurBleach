@@ -9,8 +9,8 @@ public interface Journal {
 
     void ecrire(String message);
 
-    /** Un journal qui écrit dans la console. */
+    /** Un journal qui écrit dans la console, sans les accents qu'elle ne sait pas afficher. */
     static Journal console() {
-        return System.out::println;
+        return message -> System.out.println(TexteConsole.adapter(message, System.out.charset()));
     }
 }

@@ -10,6 +10,9 @@ mvn compile
 java -cp target/classes com.bleachsim.Main      # combat de démonstration
 ```
 
+Sous Windows, la console ne connaît souvent pas le « ō » : le programme écrit alors « Hado » au lieu de « Hadō ».
+Pour voir les vrais noms, tape `chcp 65001` dans PowerShell avant de lancer le programme.
+
 ## Règles du combat
 
 - Les plus rapides jouent d'abord et attaquent le premier adversaire encore debout.
