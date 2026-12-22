@@ -10,6 +10,8 @@
   "files.trimTrailingWhitespace": true,
 
   "java.configuration.updateBuildConfiguration": "automatic",
+  // Main appelle SetConsoleOutputCP via l'API FFM : sans ce drapeau, Java 25 affiche un avertissement
+  "java.debug.settings.vmArgs": "--enable-native-access=ALL-UNNAMED",
 
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit"

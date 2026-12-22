@@ -412,7 +412,7 @@ git commit -m "chore: initialise le projet Maven (Java 25, JUnit 6)"
 | Fausses erreurs rouges dans VS Code | cache du serveur Java | *Java: Clean Java Language Server Workspace* (voir 3.3) |
 | VS Code ne trouve pas le bon JDK | plusieurs JDK installés | Règle `java.jdt.ls.java.home` (le serveur de langage Java veut un JDK récent, 21 ou plus : le JDK 25 convient) |
 | Les tests n'apparaissent pas dans la vue *Testing* | projet non importé | Ouvre le dossier qui contient le `pom.xml` et attends la fin de l'import (barre d'état en bas) |
-| Accents illisibles dans la console Windows | encodage de la console | `chcp 65001` (cmd) ou `[Console]::OutputEncoding = [Text.Encoding]::UTF8` (PowerShell) |
+| Accents illisibles ou `?` à la place de « ō » (`Had?`) dans la console Windows | encodage de la console | `Main` passe déjà la console en UTF-8 au démarrage ; sinon `chcp 65001` (cmd) ou `[Console]::OutputEncoding = [Text.Encoding]::UTF8` (PowerShell) |
 
 ---
 
